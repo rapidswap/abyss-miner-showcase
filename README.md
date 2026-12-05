@@ -52,8 +52,8 @@ flowchart LR
 |---|---|
 | **플레이 구간** | 1~4층(얕은 갱도 · 수정 동굴 · 저주 협곡 · 열수 갱도), **고대 코어 3개** 회수 시 데모 클리어 + 클리어 후 자유 플레이 *(5층 「심연의 핵」 정식판 예고)* |
 | **핵심 콘텐츠** | 16단계 튜토리얼(건너뛰기 가능), 설비 6종, 연구 7종, 히든 스킬 2종, 영구 기억 트리 16노드(데모 14 + 정식판 예고 2) · 시너지 5종, 정착민 4명(데모 3 + 예고 1) |
-| **편의 · 로컬라이징** | 저장 슬롯 3개(세이브 v5 · `.bak` 자동 복구), 한국어/영어 전환(560키), 오디오 버스 4종, 인게임 크레딧·라이선스 화면 |
-| **예상 플레이타임** | **약 25~50분대** *(밸런스 시뮬레이션 추정치이며 실제 사람 플레이테스트 데이터는 아직 0건)* |
+| **편의 · 로컬라이징** | 저장 슬롯 3개(세이브 v5 · `.bak` 자동 복구), 한국어/영어 전환(576키, 영문 `Abyss B1~B4` + 층 고유 이름 HUD), 오디오 버스 4종, 인게임 크레딧·라이선스 화면 |
+| **예상 플레이타임** | **약 30~40분대** *(150시드 밸런스 시뮬 기준 초심자 39.5분 / 숙련자 28.1분 추정치이며, 외부 사람 플레이테스트 데이터는 아직 0건)* |
 | **지원 플랫폼** | Windows 64-bit 포터블 빌드 완성 *(itch.io 무료 데모 업로드·공개 준비 상태)* |
 
 ---
@@ -105,33 +105,34 @@ flowchart LR
 
 ## 👥 담당별 개발 현황 (데모 v0.1.0)
 
-아래 현황은 2026-12-05 기준 **각 담당 에이전트가 자기 소유 영역의 실제 코드·데이터·테스트를 직접 확인해 정리한 내용**입니다.
+아래 현황은 2026-12-06 기준 **각 담당 에이전트가 자기 소유 영역의 실제 코드·데이터·테스트를 직접 확인해 정리한 내용**입니다.
 
 ### 1. 총괄 지휘 · 아트/UI·UX 디자인 · 문서 (`Gemini HQ`)
 - **듀얼 AI 협업 전환**: 기존 단일 도구 7에이전트 체제에서 **Gemini(지휘·설계·디자인·문구·시각 검수·기록)**와 **Claude 5전담 에이전트(Mixdog)** 이원 체제로 정비하고 규칙 문서([`GEMINI.md`](ai-workflow/GEMINI.md), [`CLAUDE.md`](ai-workflow/CLAUDE.md))를 동기화했습니다.
-- **비주얼 & 배포 준비**: Theme B 단일 UI 마감, 캐릭터·공장 픽셀아트 검수, 영/한 스토어 문구·커버·플레이 GIF·공식 트레일러 제작, Obsidian 개발 로그 기록을 담당합니다.
+- **비주얼 & 배포 준비**: Theme B 단일 UI 마감, 캐릭터·공장 픽셀아트 검수, 영/한 스토어 문구·커버·플레이 GIF·단일 BGM 공식 트레일러 제작, Obsidian 개발 로그 기록을 담당합니다.
 
 ### 2. 게임 로직 · 세이브 (`gameplay-dev`)
 - **세이브 v5 & 3슬롯 복구**: 세이브 포맷을 v5로 올리고 독립 슬롯 3개와 슬롯 요약(회차·클리어 수·데모 클리어 여부)을 지원합니다. 저장 파일이 손상되면 `.bak` 백업에서 자동 복구하고, 구버전 세이브는 기본값·마이그레이션으로 이어서 읽습니다.
+- **1회차 자연 사망 & 야영 설계 2회차 해금**: 첫 귀환의 인위적 95% 보호·강제 사망을 없애고 `야영 설계`를 첫 귀환 이후(2회차) 해금으로 전환해, 첫 회차 무대비 자연 사망 → 2회차부터 야영지로 귀환하는 사망귀환 정체성을 규칙으로 직결했습니다.
+- **3~4층 위험 강화 & 내성 하한**: 상승 저주 누적 하한(`0.45`)과 환경 위험 내성 하한(`0.65`)을 분리 도입했습니다. 3층 저주 웅덩이(3초)와 4층 증기 분출구(4초) 접촉 시 저주 자동 회복이 정지되고 이동이 둔화되며, 분출구가 폭발할 때 반경 내 야영지 충전량도 차감됩니다.
 - **데모 3코어 상한 & 자유 플레이**: 코어 3개 회수로 데모를 클리어하며, 이후 같은 세이브로 자유 플레이를 이어갈 수 있습니다(마지막 층 코어 자리는 하강 계단으로 전환).
-- **상승 저주 & 야영지 충전 계승**: 코어를 든 상승 중 저주 누적·속도 저하·귀환 예보("최소 야영지 개수")를 계산하며, **같은 목표 층에서 사망할 때마다 다음 회차 야영지 충전 한도가 증가**하고 층을 클리어하면 초기화됩니다.
 - **퀘스트 게이트 · 채굴 도달성 · 병목 처방**: 덕수 대화로 열리는 단계별 하강 게이트, 노출·시야 검사(벽 모서리 인접 광맥 보정 포함) 및 거절 사유(`범위 밖 / 묻힘 / 막힘`), 대기 중 병목 재료·단축 시간 계산, 기억 트리 시너지·정착민 보급/버프 로직을 구현했습니다.
 
 ### 3. 표현 계층 · 도트 아트 · 오디오 (`ui-dev`)
-- **Theme B 단일 UI & Galmuri 폰트**: 외형을 Theme B 하나로 통일하고 한글 픽셀 폰트 **Galmuri(11 / 11 Bold / 14)**를 적용했습니다. 좌상단 HUD 폭을 **320px로 고정**(영문 줄임표 대응)하고, 모든 창에 `[×]` 닫기 버튼과 `Esc` 단축키 안내, 병목 칩·귀환 예보 카드·다음 야영지 화살표를 구현했습니다.
+- **Theme B 단일 UI & Galmuri 폰트**: 외형을 Theme B 하나로 통일하고 한글 픽셀 폰트 **Galmuri(11 / 11 Bold / 14)**를 적용했습니다. 좌상단 HUD 폭을 **320px로 고정**한 채 영문 머리글을 `Abyss B1~B5`로 다듬고 펼침/접힘 모두 한·영 층 고유 이름(`Shallow Tunnels`, `Steam Shaft` 등)을 상시 표시합니다. 위험 디버프 배너(`! 회복 정지 · 이동 둔화`), 병목 칩, 귀환 예보 카드, 다음 야영지 화살표를 제공합니다.
 - **Track C 캐릭터 & Track M1 도트 공장**: 플레이어(3/4 히어로 뷰·대각선 횡스윙 채굴·전용 사망 도트), 덕수(24px 전용 도트·충돌·2.5D Y-정렬), 정착민 4인 초상화까지 총 6종 캐릭터와 설비·아이템 도트 스프라이트를 JSON 프레임 데이터로 구현했습니다.
 - **사운드 · 음악 · 말소리**: 코드 합성 레시피 **36종**(일회성 효과음 30종 + 반복 환경음 6종), 한글 음절 합성 말소리 **5종**, 배경음악 **8곡**(타이틀·1~5층·코어 운반·귀환, 1.5초 크로스페이드 + 대화/일시정지 시 음악 −8dB·환경음 −4dB 덕킹), 오디오 버스 4종(SFX·Ambience·Music·Voice) + 마스터 볼륨을 제공합니다.
-- **다국어 & 크레딧 UI**: 원문 키 방식 한/영 전환(영문 번역 560키)과 인게임 **크레딧 · 라이선스** 화면(AI 사용 고지 포함)을 구현했습니다.
+- **다국어 & 크레딧 UI**: 원문 키 방식 한/영 전환(영문 번역 576키)과 인게임 **크레딧 · 라이선스** 화면(AI 사용 고지 포함)을 구현했습니다.
 
 ### 4. 데이터 · 밸런스 (`data-balance`)
-- **상승·야영지 재분배**: 계단 저주를 `20~74`에서 `7 / 12 / 17 / 20 / 25`로 낮춰 총 저주 대비 계단 통행료 비중을 **약 90% → 약 25%**로 줄였습니다. 야영지는 흡수 `10 → 20/s`, 반경 `2.2 → 2.4칸`, 비용 `돌 60 + 주괴 12`로 조정했고, 첫 회차 걷기 저주 `×0.7`, 같은 층 사망 시 야영지 충전 `+10`(최대 `+30`) 규칙을 적용했습니다.
-- **300시드 시뮬레이션 검증**: 실제 월드젠 시드 300개에서 8방향 다익스트라 경로(층당 평균 약 7.1~7.9초)를 측정하고 야영지 배치를 전수 비교했습니다. 시뮬 기준 3층 첫 시도 클리어율은 **37%**(목표 20~40%), 생존 시 정점 저주는 **70~76**, 4층은 영구 성장 없이 사실상 불가(~99%)한 **"죽으며 강해지는 벽"**으로 설계했습니다.
-- **예상 플레이타임 & 샌드박스 분리**: 시뮬 기준 초보 중앙값 약 35분(걷기 현실화 보정 시 49~51분) · 숙련 약 24분으로 **약 25~50분대(시뮬 추정)**입니다. 장기 130층 설계(6존·조합 32종·스킬 35노드)는 데모와 분리된 별도 샌드박스로 관리합니다.
+- **4층 밀도 상향 & 1회차 자연 사망 검증**: 계단 저주 `[7, 12, 19, 29, 34]`, 운반 저주 `[5.0, 7.0, 8.5, 8.5, 11.5]`, 야영지 비용 `돌 40 + 주괴 14`, 저주 완화 하한 `0.45` · 환경 위험 하한 `0.65`로 재설계했습니다.
+- **150시드 시뮬레이션 검증**: 실제 월드젠 시드 150개 전수 검증 결과 **1회차 2층 무야영 생존률 0/150(0%)**을 보장하며, 4층 첫 시도 승률을 숙련 기준 51% → 6%로 낮춰 후반 공장 확장·재도전 긴장감을 복원했습니다.
+- **예상 플레이타임 & 샌드박스 분리**: 시뮬 기준 초심자 중앙값 **39.5분** · 숙련자 **28.1분**으로 **30~40분대**를 겨냥합니다(실제 외부 플레이테스트 전 추정치). 장기 130층 설계(6존·조합 32종·스킬 35노드)는 데모와 분리된 별도 샌드박스로 관리합니다.
 
 ### 5. QA · 자동 검증 (`qa-tester`)
-- **자동 테스트 스위트**: 헤드리스 스모크(`smoke.gd`, 12/1 **172 체크 → 현재 975 체크, FAIL 0**)와 창 모드 통합 테스트(`title.gd` 10 · `ui_spec.gd` 117 · `tutorial.gd` 136 · `full_run.gd` 98), 재시작 설정 지속성(`settings_persist.gd`), 번역 누락 검사(`i18n_check.mjs`, 누락 0)를 운용합니다.
-- **무인 등반 봇 & 시각 회귀**: `play_bot.gd`가 실제 게임 씬에서 시나리오별(`nocamp`·`prebuilt` 등) 코어 귀환을 헤드리스 검증하며, `release_en_shot.gd`·`aspect_cap.gd`·`img_diff.gd`로 다국어·화면비 캡처와 픽셀 비교 시트를 생성한 뒤 사람이 육안 검수합니다.
-- **미검증 사항(투명 공개)**: Godot이 설치되지 않은 **외부 클린 Windows PC 실행 테스트**와 **실제 사람 플레이테스트**(첫 5분 이해도·체감 재미)는 아직 수행하지 못했습니다.
+- **자동 테스트 스위트**: 헤드리스 스모크(`smoke.gd`, 12/1 **172 체크 → 현재 1,209 체크, FAIL 0**)와 창 모드 통합 테스트(`title.gd` · `ui_spec.gd` · `tutorial.gd` · `full_run.gd`), 무인 봇(`play_bot.gd`), 번역 누락 검사(`i18n_check.mjs`, 누락 0)를 운용합니다.
+- **시각 회귀 & 캡처 검수**: 한·영 HUD(`320px` 펼침/접힘), 디버프 배너, 연구 잠금, 캐릭터 스트립 캡처를 생성해 육안 검수를 거칩니다.
+- **미검증 사항(투명 공개)**: Godot이 설치되지 않은 **외부 클린 Windows PC 실행 테스트**와 **외부 사람 플레이테스트**는 아직 수행하지 못했습니다.
 
 ### 6. 코드 리뷰 · 아키텍처 (`code-reviewer`, 읽기 전용)
 - **구조 & 안전성**: 로직과 표현을 분리한 79개 스크립트 모듈(`data → defs → state/sim → main/ui` 단방향 의존), 데이터 주도 JSON, 정적 타입 힌트, `tmp 기록 → 교체 → .bak 백업` 원자적 저장과 손상 복구 경고 토스트를 검증했습니다.
@@ -212,7 +213,7 @@ tools/          초기 쇼케이스 GIF를 제작·검증한 자체 인코더·�
 **ABYSS MINER** is a top-down pixel-art **incremental mining, factory automation, and death-return roguelite** built in **Godot 4.7.2**. Going down into the abyss is safe—**coming back up with an Ancient Core is not.** Once you grab a Core, machine placement locks and the *Ascent Curse* builds with every step and staircase. The camps and production lines you build on the way down decide whether you survive the climb back. Dying carries your blueprints, permanent Memory Tree upgrades, and same-floor camp charge bonuses into the next run.
 
 **Demo v0.1.0 Status (Windows 64-bit portable build ready):**
-- **Gameplay & Save:** Floors 1–4 (3 Ancient Cores to clear + post-demo free play; Floor 5 teased), Save v5 with 3 slots and atomic `tmp → replace → .bak` corruption recovery, ascent forecasts, same-floor camp charge inheritance, bottleneck advice, Memory Tree (14 playable + 2 teaser nodes, 5 synergies), and 3 returning settlers (+ 1 teaser). Estimated playtime: **~25–50 min** *(balance simulation estimate; human playtesting not yet conducted)*.
-- **Art, UI & Audio:** Unified Theme B UI with Galmuri pixel font, fixed 320px HUD, full pixel-art character/NPC/machine redesign (Track C & Track M1), 36 procedurally synthesized audio recipes (30 SFX + 6 ambient loops), 5 synthesized dialogue voices, 8 BGM tracks with crossfade/ducking, bilingual EN/KO UI (560 keys), and in-game Credits/Licenses viewer.
-- **Dual-AI Workflow & QA:** Built with **Gemini (HQ: direction, design, copy, visual QA, docs)** coordinating **5 specialized Claude agents on Mixdog** (`gameplay-dev`, `ui-dev`, `data-balance`, `qa-tester`, and a read-only `code-reviewer`) under strict single-file ownership and verification rules. Automated QA currently passes `smoke.gd` (**975 checks**), `title.gd` (10), `ui_spec.gd` (117), `tutorial.gd` (136), `full_run.gd` (98), `play_bot.gd`, and `i18n_check.mjs` (0 missing). External clean-PC execution and human playtesting remain ahead before public release.
+- **Gameplay & Save:** Floors 1–4 (3 Ancient Cores to clear + post-demo free play; Floor 5 teased), Save v5 with 3 slots and atomic `tmp → replace → .bak` corruption recovery, natural first-run death with `Camp Design` unlocking from Run 2, ascent forecasts, same-floor camp charge inheritance, bottleneck advice, Floor 3–4 hazard debuffs (curse recovery halt, slow, vent camp drain, `0.65` hazard resistance floor), Memory Tree (14 playable + 2 teaser nodes, 5 synergies), and 3 returning settlers (+ 1 teaser). Estimated playtime: **~30–40 min** *(150-seed simulation median: 39.5m novice / 28.1m expert; external human playtesting not yet conducted)*.
+- **Art, UI & Audio:** Unified Theme B UI with Galmuri pixel font, fixed 320px HUD with `Abyss B1–B4` headers and persistent floor names, full pixel-art character/NPC/machine redesign (Track C & Track M1), 36 procedurally synthesized audio recipes (30 SFX + 6 ambient loops), 5 synthesized dialogue voices, 8 BGM tracks with crossfade/ducking, bilingual EN/KO UI (576 keys), and in-game Credits/Licenses viewer.
+- **Dual-AI Workflow & QA:** Built with **Gemini (HQ: direction, design, copy, visual QA, docs)** coordinating **5 specialized Claude agents on Mixdog** (`gameplay-dev`, `ui-dev`, `data-balance`, `qa-tester`, and a read-only `code-reviewer`) under strict single-file ownership and verification rules. Automated QA currently passes `smoke.gd` (**1,209 checks**), `title.gd`, `ui_spec.gd`, `tutorial.gd`, `full_run.gd`, `play_bot.gd`, and `i18n_check.mjs` (0 missing). External clean-PC execution and human playtesting remain ahead before public release.
 - **AI Disclosure & Privacy:** 8 BGM tracks were generated with Google Gemini and dialogue/EN localization used AI assistance; all SFX/ambient/voices are code-synthesized and sprites are original. 100% offline single-player with zero data collection. Source code is private (commercial project).
