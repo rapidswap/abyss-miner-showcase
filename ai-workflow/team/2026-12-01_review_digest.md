@@ -8,7 +8,7 @@
 - F5 층 수 변경 시 진행 회차 조용히 new_run (state.gd:399-402) (gameplay-dev, code-reviewer)
 - F6 로직이 I18n.t / 한글 문자열 반환 (state.gd:212, perks, sim status, research 사유) → id 코드 반환 + UI 번역 (architect, gameplay-dev, ui-dev 모두 찬성)
 - F7 Defs._load_json 실패 시 {} → ASCENT["camp"] 등 KeyError. 주석 "기본값으로 동작"은 거짓. export 미검증 (gameplay-dev, code-reviewer)
-- F8 smoke.gd PASS 172/0 (실행 확인). tutorial.gd 는 헤드리스 불가(save_png null, 36행) → 로직 33개 미검증. Godot: C:\Users\user\Downloads\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe
+- F8 smoke.gd PASS 172/0 (실행 확인). tutorial.gd 는 헤드리스 불가(save_png null, 36행) → 로직 33개 미검증. Godot: <GODOT_4_7_2_CONSOLE_EXE>
 - F9 성능(추정): 퀘스트 _find_target 0.25초마다 전체 맵 BFS (main.gd:271), _draw_tile 매 프레임 문자열 키 (1218-1280), Perks.totals 캐시 없음
 - F10 샌드박스 수치가 실게임과 이미 어긋남 (기술 7 vs 12, 히든 스킬 2 vs 30+, 야영지 메커니즘 다름). 실게임 밸런스 검증은 smoke.gd 뿐
 - F11 DEMO.md "5층 야영지 3개 필요"는 기억 트리(c2 6%+c4 10%+시너지 5%) 미반영 → 실제 2개, 하람 버프 중 1개 (data-balance 계산)

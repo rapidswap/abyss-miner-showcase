@@ -1,12 +1,13 @@
-# CLAUDE.md — ABYSS RETURN 작업 규칙
+# CLAUDE.md — ABYSS RETURN 작업 규칙 (공통 헌법 + Claude 개발 실행 규칙)
 
-이 문서는 이 프로젝트에서 작업할 때 **항상** 지키는 규칙이다. 규칙과 충돌하는 요청이 오면 작업 전에 먼저 알린다.
+이 문서는 이 프로젝트에서 작업할 때 **항상** 지키는 규칙이다. 1~5장은 Gemini(`GEMINI.md`)와 공유하는 **프로젝트 공통 헌법**이며, 6장은 **Gemini(지휘·디자인·문서) / Claude(개발 실행)** 협업 규칙이다. 규칙과 충돌하는 요청이 오면 작업 전에 먼저 알린다.
 
 ## 프로젝트 개요
 - 엔진: Godot 4.7 (GDScript), 해상도 1280x720, 렌더러 Forward Plus
 - 장르: 증분(incremental) 채굴 + 공장 자동화 + 사망귀환(회차 초기화, 영구 진행 유지)
 - 구조: `scripts/`(로직·UI) · `data/`(JSON 데이터) · `tests/`(헤드리스 테스트) · `design/`(밸런스 문서) · `tools/`(밸런스 시뮬)
-- 실제 게임: `state.gd`(상태·세이브 v2) · `sim.gd`(생산) · `worldgen.gd`(층 생성) · `defs.gd`(데이터 로드) · `ascent.gd`(상승 저주·야영지) · `reach.gd`(채굴 도달성) · `aim.gd`/`cursor.gd`(조준 UI) · `sfx_synth.gd`/`sfx.gd`(코드 합성 사운드) · `main.gd`/`ui.gd` · `i18n.gd`(한/영, 원문=키, 번역은 `data/lang/en.json`, 문구를 추가하면 `node tools/i18n_check.mjs`) · `perks.gd`(기억 트리·시너지·정착민 보너스 계산) · `tree_view.gd`/`tree_section.gd`/`tree_layout.gd`/`tree_items.gd`(통합 트리 UI — 연구·계승·스킬·기억 트리가 같은 모양) · `dialogue.gd`(덕수 NPC 대화창) · `pause_menu.gd`(Esc 메뉴). 상승 수치는 `data/ascent.json`, 소리 레시피는 `data/sfx.json`, 기억 트리는 `data/memory_tree.json`, 정착민은 `data/settlers.json`. 설계는 `design/RESTORATION.md`.
+- 실제 게임: `state.gd`(상태·세이브 v2) · `sim.gd`(생산) · `worldgen.gd`(층 생성) · `defs.gd`(데이터 로드) · `ascent.gd`(상승 저주·야영지) · `reach.gd`(채굴 도달성) · `aim.gd`/`cursor.gd`(조준 UI) · `sfx_synth.gd`/`sfx.gd`(코드 합성 사운드) · `music.gd`(배경음악 — 층별 곡·코어 운반 곡·사망 귀환 곡 크로스페이드, 곡·음량은 `data/sfx.json` 의 `music`, mp3 는 `assets/music/`) · `main.gd`/`ui.gd` · `i18n.gd`(한/영, 원문=키, 번역은 `data/lang/en.json`, 문구를 추가하면 `node tools/i18n_check.mjs`) · `perks.gd`(기억 트리·시너지·정착민 보너스 계산) · `tree_view.gd`/`tree_section.gd`/`tree_layout.gd`/`tree_items.gd`(통합 트리 UI — 연구·계승·스킬·기억 트리가 같은 모양) · `dialogue.gd`(덕수 NPC 대화창) · `death_screen.gd`·`death_summary.gd`(사망·귀환 화면) · `hud.gd`(플레이 HUD) · `machine_marks.gd`(설비 상태 아이콘) · `proximity_card.gd`(근접 카드) · `alert_summary.gd`(병목 칩) · `ascent_card.gd`(귀환 예보 카드)·`camp_pointer.gd`(다음 야영지 화살표) · `confirm_dialog.gd`(확인 창) · `settings.gd`·`settings_panel.gd`(화면 설정) · `pause_menu.gd`(Esc 메뉴) · `sprite_*`·`anim_clock`·`player_anim`·`npc_anim`(캐릭터 스프라이트 애니, 프레임 데이터는 `data/sprites/`, 설계는 `design/CHARACTER_ANIM.md`). 상승 수치는 `data/ascent.json`(검증 시뮬 `tools/demo_ascent_sim.js`, 경로 추출 `tests/run_demo_ascent.gd`, 봇 `tests/play_bot.gd`, 설계 `design/CORE_FUN.md`), 소리 레시피는 `data/sfx.json`, 기억 트리는 `data/memory_tree.json`, 정착민은 `data/settlers.json`. 설계는 `design/RESTORATION.md`.
+- 외형은 B 하나(`data/themes/theme.json`, `ui_theme`, `ui_skin*`), 전환 없음.
 - 별도 계층(실제 게임과 **연결되지 않음**): `scripts/logic/`·`scripts/state/`·`scripts/data/`, `tests/run_*.gd`, `tools/*.js` 는 장기 설계(130층) 밸런스 검증용 샌드박스다. 오토로드(`Data`/`Game`)는 해제했다.
 - 현재 목표: **첫 데모 플레이** — 범위와 남은 일은 `design/DEMO.md`.
 
@@ -104,52 +105,54 @@ UI 작업 전에 레퍼런스 게임/앱의 같은 상황 처리를 먼저 떠�
    - 기본 권장안은 CLAUDE.md 규칙을 따르는 쪽이며, 사용자가 선택하면 그대로 진행한다.
    - 충돌이 아닌 단순 보완(규칙에 없는 내용)은 알리지 않고 스킬을 따라도 된다.
 7. 이 프로젝트는 git 저장소다 — 비공개 `rapidswap/abyss-miner`(브랜치 `main`, 개발 본진). 큰 변경 전에는 커밋해 되돌릴 지점을 만든다. 커밋·push 는 사용자가 요청할 때만 한다.
-8. **공개 저장소 경계 (상업 프로젝트)**: 공개 쇼케이스 `rapidswap/abyss-miner-showcase` 에는 README·스크린샷/GIF·AI 개발 방식 문서(이 문서, `.claude/agents/`, 설계 문서 일부)만 올린다. **게임 소스(`scripts/`, `*.tscn`, `project.godot`), `data/`, `assets/`, `fonts/`, `tests/` 코드, `tools/` 는 공개 저장소에 넣지 않는다.** 공개본에 넣을 문서는 경로·개인정보를 확인한 뒤 복사한다.
+8. **공개 저장소 경계 (상업 프로젝트)**: 공개 쇼케이스 `rapidswap/abyss-miner-showcase` 에는 README·스크린샷/GIF·AI 개발 방식 문서(이 문서, `GEMINI.md`, `.claude/agents/`, `.agents/`, 설계 문서 일부)만 올린다. **게임 소스(`scripts/`, `*.tscn`, `project.godot`), `data/`, `assets/`, `fonts/`, `tests/` 코드, `tools/` 는 공개 저장소에 넣지 않는다.** 공개본에 넣을 문서는 경로·개인정보를 확인한 뒤 복사한다.
 
 ---
 
-## 6. 멀티 에이전트 규칙 (공통)
-에이전트 정의는 `.claude/agents/*.md`, 잠금 보드는 `.claude/team/LOCKS.md`. 하위 에이전트의 기본 모델은 **Sonnet**(`model: sonnet`)이며, 예외는 지휘관(메인 세션)과 기록 담당 `chronicler`(**Haiku**)다. Godot 실행 파일은 PATH 에 없으므로 `C:\Users\user\Downloads\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe` 전체 경로로 실행한다 (`tests/smoke.gd` 는 헤드리스 가능, `tests/tutorial.gd`·`*_shot.gd` 는 렌더러가 필요해 창 모드). 모든 에이전트는 이 문서 1~5장을 그대로 지키고, 아래를 추가로 지킨다. 사용자(지휘관)의 지시가 항상 우선한다.
+## 6. 듀얼 AI 협업 및 개발 실행 규칙 (Gemini 지휘 / Claude 개발)
+이 프로젝트는 **Gemini(Antigravity, `GEMINI.md`)가 총괄 지휘·설계·아트/UI·UX 디자인·문서/기록을 담당**하고, **Claude가 실제 코드 동작 구현·밸런스 시뮬레이션·QA 테스트·코드 리뷰를 전담**한다.
+에이전트 정의는 Mixdog 전용 에이전트(`gameplay-dev`, `ui-dev`, `data-balance`, `qa-tester`, `code-reviewer`) 및 `.claude/agents/*.md`, 큰 작업 명세서는 `.agents/handoff/CURRENT_TASK.md`(작은 작업은 지휘관 브리프 직접 전달), 잠금 보드는 `.claude/team/LOCKS.md` 다. Claude 하위 에이전트의 기본 모델은 **Sonnet 5.5**(`anthropic-oauth / claude-sonnet-5-5`)이며, 같은 작업이 Sonnet 으로 두 번 기준에 못 미치면 지휘 판단으로 그 작업 하나만 **Opus 5.5**(`claude-opus-5-5`)로 다시 맡길 수 있다(사용 사실과 이유를 보고한다). Godot 실행 파일은 PATH 에 없으므로 `<GODOT_4_7_2_CONSOLE_EXE>` 전체 경로로 실행한다 (`tests/smoke.gd` 는 헤드리스 가능, `tests/tutorial.gd`·`*_shot.gd` 는 렌더러가 필요해 창 모드). 모든 에이전트는 이 문서 1~5장을 그대로 지키고, 아래를 추가로 지킨다. 사용자 지시가 항상 최우선이며, 개발 작업은 Gemini 가 작성한 브리프 또는 명세서를 따른다.
 
-### 6.1 역할 (책임이 겹치지 않게)
-| # | 에이전트 | 하는 일 | 하지 않는 일 |
+### 6.1 역할 (Gemini 지휘·디자인·문서 ↔ Claude 개발 실행)
+| # | 담당 / 에이전트 | 하는 일 | 하지 않는 일 |
 |---|---|---|---|
-| 1 | `architect` | 구조·의존성 분석, 설계, 작업 분해·배정, 우선순위 | 코드·데이터 수정 |
-| 2 | `gameplay-dev` | 순수 게임 로직·세이브 구현 | UI 코드, 밸런스 수치 결정, 테스트 작성 |
-| 3 | `ui-dev` | 화면·입력·아트·이펙트·사운드·번역 구현 | 게임 규칙 구현, 밸런스 수치 결정 |
-| 4 | `data-balance` | `data/*.json` 수치·스키마 확장, 시뮬레이션, 샌드박스 | 실제 게임 코드 수정 |
-| 5 | `qa-tester` | 테스트 작성·실행, 버그 재현, 화면 캡처 확인 | 실패를 고치기 위한 제품 코드 수정 |
-| 6 | `code-reviewer` | 메모리·성능·안정성·설계 리뷰 (**읽기 전용**) | 어떤 파일도 수정하지 않음 |
-| 7 | `chronicler` | 진행 기록을 Obsidian 보관함에 정리하고 **ABYSS MINER 기록 폴더만** 커밋·push (Haiku) | 프로젝트 파일 수정, 다른 노트 커밋, 강제 push |
+| G1 | **Gemini (지휘·아키텍트)** | 전체 지휘, 구조·설계, 작업 분해·지시(`.agents/handoff/`), 우선순위, 최종 검수·보고 | 게임 코드(`scripts/`, `tests/`) 직접 구현 |
+| G2 | **Gemini (아트·UX·문구)** | 비주얼 방향, UI/UX 설계, 테마(`data/themes/`), 아트·에셋(`assets/`, `fonts/`, `design/char_proto/`), 대사·번역(`data/lang/`), 캡처 시각 검수 | GDScript UI 동작 코드 구현 |
+| G3 | **Gemini (문서·`chronicler`)** | `design/` 문서, `CREDITS.md`, `CHANGELOG.md`, 쇼케이스/출시 자료, Obsidian `GameDev Knowledge` 기록·커밋·push | 게임 코드 수정 |
+| 1 | `gameplay-dev` (Claude) | 순수 게임 로직·세이브 구현 | UI 코드, 밸런스 수치 결정, 테스트 작성 |
+| 2 | `ui-dev` (Claude) | Gemini 의 디자인·테마·에셋·문구 스펙을 동작하는 GDScript UI·씬·이펙트·사운드 코드로 구현 | 디자인 방향·카피 임의 변경, 게임 규칙 구현, 밸런스 수치 결정 |
+| 3 | `data-balance` (Claude) | `data/*.json` 수치·스키마 확장, 시뮬레이션, 샌드박스, `design/BALANCE.md` 시뮬 결과 갱신 | 실제 게임 코드 수정 |
+| 4 | `qa-tester` (Claude) | 테스트 작성·실행, 버그 재현, 화면 캡처 생성 및 결과 보고 | 실패를 고치기 위한 제품 코드 수정 |
+| 5 | `code-reviewer` (Claude) | 메모리·성능·안정성·설계 리뷰 (**읽기 전용**) | 어떤 파일도 수정하지 않음 |
+
+> 참고: `.claude/agents/architect.md` 와 `chronicler.md` 는 기본 역할을 Gemini 로 이관했으며, 사용자가 Claude 에서 직접 지시한 예외 상황에서만 보조로 사용한다.
 
 ### 6.2 파일 소유권 (한 파일 = 한 소유자)
 | 소유자 | 파일 |
 |---|---|
-| `gameplay-dev` | `scripts/` 의 `state` `sim` `worldgen` `ascent` `reach` `hazard` `perks` `quests` `defs` `.gd` |
-| `ui-dev` | `main.tscn` `title.tscn`, `scripts/` 의 `main` `ui` `ui_style` `ui_font` `title` `title_scenery` `pause_menu` `dialogue` `curse_gauge` `hazard_bar` `tree_view` `tree_section` `tree_layout` `tree_items` `aim` `cursor` `art` `fx` `sfx` `sfx_synth` `i18n` `.gd`, `assets/` `fonts/` `data/lang/` `data/sfx.json` |
-| `data-balance` | `data/*.json`(위 둘 제외), `tools/`, `scripts/logic/` `scripts/state/` `scripts/data/` `scripts/autoload/`, `tests/run_*.gd`, `design/BALANCE.md` |
-| `qa-tester` | `tests/` (`run_*.gd` 제외) — **`tests/smoke.gd` 는 qa-tester 단독** |
-| `architect` | `design/` (BALANCE.md 제외), `.claude/team/` |
-| `chronicler` | Obsidian 보관함 `C:\Users\user\Documents\GameDev Knowledge` 의 `20 프로젝트/ABYSS MINER/`, `50 일지/ABYSS MINER/` (프로젝트 폴더 밖) |
-| 공유 (잠금 필수) | `CLAUDE.md` `CREDITS.md` `CHANGELOG.md` `project.godot` `.claude/settings.json` `.claude/agents/` |
+| **Gemini (지휘·설계·문서)** | `design/` (`BALANCE.md` 시뮬 수치 제외), `.agents/`, `.claude/team/RESUME.md`, `CREDITS.md`, `CHANGELOG.md`, Obsidian 보관함 `<OBSIDIAN_VAULT>/GameDev Knowledge` 의 `20 프로젝트/ABYSS MINER/`, `50 일지/ABYSS MINER/` |
+| **Gemini (디자인·아트·문구)** | `data/themes/`, `data/lang/`, `design/char_proto/`, `assets/`, `fonts/` |
+| `gameplay-dev` (Claude) | `scripts/` 의 `state` `sim` `worldgen` `ascent` `reach` `hazard` `perks` `quests` `defs` `.gd` |
+| `ui-dev` (Claude · 코드 구현) | `main.tscn` `title.tscn`, `scripts/` 의 `main` `ui` `ui_style` `ui_tokens` `fmt` `hud` `machine_marks` `proximity_card` `alert_summary` `confirm_dialog` `settings` `settings_panel` `death_screen` `death_summary` `ui_font` `title` `title_scenery` `pause_menu` `dialogue` `curse_gauge` `hazard_bar` `tree_view` `tree_section` `tree_layout` `tree_items` `aim` `cursor` `art` `fx` `sfx` `sfx_synth` `i18n` `ui_theme` `ui_skin` `ui_skin_*` `hud_fold` `prod_rows` `prod_panel` `subhead` `restore_row` `toggle_chip` `voice` `voice_plan` `voice_synth` `sprite_data` `anim_clock` `sprite_baker` `player_anim` `npc_anim` `sprite_view` `world_chars` `ascent_card` `camp_pointer` `demo_clear_view` `key_badge` `dialogue_markup` `hotbar_layout` `curse_vignette` `symbol_icons` `music` `title_factory` `title_pixel` `floor_fade` `duksu_guide` `slot_panel` `.gd`, `data/sfx.json`, `data/voices.json`, `data/sprites/` |
+| `data-balance` (Claude) | `data/*.json`(위 제외), `tools/`, `scripts/logic/` `scripts/state/` `scripts/data/` `scripts/autoload/`, `tests/run_*.gd`, `design/BALANCE.md` |
+| `qa-tester` (Claude) | `tests/` (`run_*.gd` 제외) — **`tests/smoke.gd` 는 qa-tester 단독** |
+| 공유 (잠금 필수) | `GEMINI.md` `CLAUDE.md` `CREDITS.md` `CHANGELOG.md` `project.godot` `.claude/settings.json` `.claude/agents/` |
 
-새 파일은 만든 에이전트가 소유하고, 만든 즉시 이 표의 해당 줄에 추가한다(표 수정은 잠금 필요). 위 표에 없는 기존 파일은 architect 가 소유자를 정한다.
+새 파일은 만든 담당자가 소유하고, 완료 보고에 경로를 적어 Gemini 가 이 표와 `GEMINI.md` 를 동기화할 수 있게 한다. 위 표에 없는 기존 파일은 Gemini(지휘관)가 소유자를 정한다.
 
 ### 6.3 동시 수정 금지
-1. **구현 에이전트는 자기 소유 파일만 수정한다.** 다른 영역의 변경이 필요하면 소유자에게 메시지로 요청한다 (무엇을·왜·인터페이스).
+1. **Claude 구현 에이전트는 자기 소유 파일만 수정한다.** Gemini 소유 파일(`design/`, `data/themes/`, `data/lang/`, `assets/`, `fonts/`)이나 다른 에이전트 파일의 변경이 필요하면 임의로 고치지 말고 완료 보고에 제안으로 남긴다 (단, `.agents/handoff/CURRENT_TASK.md` 에 수정 허용이 명시된 경우 예외).
 2. 소유자 아닌 파일·공유 파일을 꼭 직접 고쳐야 하면 `.claude/team/LOCKS.md` 에 `파일 · 에이전트 · 작업 · 시각` 을 적고 시작하며, 끝나면 지운다. **이미 잠긴 파일은 손대지 않는다.**
-3. 같은 파일을 대상으로 한 작업 둘은 동시에 배정하지 않는다 (architect 가 순서를 정한다).
-4. 작업 시작 전에 대상 파일을 다시 읽는다. 다른 에이전트가 방금 바꿨을 수 있다.
-5. 인터페이스(함수 시그니처, 반환 Dictionary 키, JSON 키)를 바꾸면 그것을 쓰는 쪽 소유자에게 알린다. JSON 키는 지우지 않고 추가로만 확장한다.
+3. 같은 파일을 대상으로 한 작업 둘은 동시에 배정하지 않는다.
+4. 작업 시작 전에 대상 파일을 다시 읽는다. Gemini 또는 다른 에이전트가 방금 바꿨을 수 있다.
+5. 인터페이스(함수 시그니처, 반환 Dictionary 키, JSON 키)를 바꾸면 쓰는 쪽과 Gemini 에게 알린다. JSON 키는 지우지 않고 추가로만 확장한다.
 
 ### 6.4 작업 흐름
-`architect 설계·분배 → (qa-tester 가 실패 테스트 먼저, 버그일 때) → 구현 에이전트 → qa-tester 검증 → code-reviewer 리뷰 → 지휘관 승인 → chronicler 기록`.
-- 세이브 포맷 변경·파괴적 변경·외부 자산 추가·대규모 분리 리팩터링은 **지휘관 승인 후** 시작한다.
-- 에이전트 간 의견이 다르면 근거(파일:줄, 실행 결과)를 들어 토론하고, 결론이 안 나면 두 안을 지휘관에게 올린다. 조용히 한쪽을 고르지 않는다.
-- 완료 보고는 5장 4항 형식(바뀐 것 / 검증한 것 / 검증 못 한 것)을 따른다.
+`Gemini 기획·설계·디자인·지시(큰 작업은 .agents/handoff/CURRENT_TASK.md, 작은 작업은 에이전트 브리프) → (버그일 때 Claude qa-tester 가 실패 테스트 먼저) → Claude 구현(gameplay-dev / ui-dev / data-balance) → Claude qa-tester 검증·캡처 → Claude code-reviewer 리뷰 → Gemini 시각 검수·최종 보고·Obsidian 기록`.
+- 세이브 포맷 변경·파괴적 변경·외부 자산 추가·대규모 분리 리팩터링은 **사용자 승인 후** 시작한다.
+- 명세서와 코드 현실이 충돌하거나 더 나은 기술 대안이 있으면 임의로 방향을 틀지 않고 근거(파일:줄, 실행 결과)와 함께 Gemini/사용자에게 올린다.
+- 완료 보고는 5장 4항 형식(바뀐 것 / 검증한 것 / 검증 못 한 것 / 캡처 경로 / 확인 필요 사항)을 따른다.
 
-### 6.5 작업을 마치면 기록한다
-- 작업 하나(설계·구현·검증·리뷰·팀 회의)가 끝나면 지휘관은 **완료 보고를 `chronicler` 에게 넘겨 기록시킨다.** 기록이 끝나야 작업 완료로 본다.
-- 넘길 내용: 날짜, 참여 에이전트, 바뀐 것(파일 경로), 결정과 그 이유, 검증한 것(명령·결과), 검증 못 한 것, 남은 일. 큰 원문은 경로만.
-- 기록 위치: 결정·버그의 이유는 개발 로그, 그날의 과정은 `50 일지/ABYSS MINER/YYYY-MM-DD.md`, 새 할 일은 TODO.
-- 실패·중단된 작업도 기록한다 (무엇이 왜 막혔는지).
+### 6.5 완료 보고 및 기록 경계
+- Claude 는 요청받은 구현·테스트·리뷰를 마치면 **구조화된 완료 보고만 간결하게 반환**한다.
+- **`git commit` / `git push`, `design/` 최종 문서화, Obsidian `GameDev Knowledge` 기록, 사용자용 최종안 정리는 Gemini 가 담당한다** (사용자가 Claude 에게 직접 명시적으로 지시한 경우에만 예외).

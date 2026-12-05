@@ -59,7 +59,7 @@ main ⇄ ui                                   (덕타이핑 양방향 결합)
 ### 1.4 테스트
 - `smoke.gd`: 623줄짜리 `_init` 하나, PASS 172/0 [실행].
 - `tutorial.gd`: 헤드리스에서 36행 `save_png` null 로 멈춘다. 로직 체크 33개가 **미검증** 상태다 [실행].
-- Godot 실행 경로: `C:\Users\user\Downloads\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe` (PATH 에 없음).
+- Godot 실행 경로: `<GODOT_4_7_2_CONSOLE_EXE>` (PATH 에 없음).
 
 ---
 
